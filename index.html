@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CyberShield LK — Sri Lanka's interactive cybersecurity awareness platform. Check suspicious URLs, test passwords locally, spot phishing scams, and earn your cyber safety certificate." />
+  <title>CyberShield LK — Stay Safe Online, Sri Lanka</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono, Noto Sans Sinhala -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Skip link for keyboard accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" id="scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+
+  <!-- Custom Glowing Cursor (hidden on touch/reduced-motion) -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- 1. Loading Screen -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Loading CyberShield LK">
+    <div class="preloader-inner">
+      <div class="shield-loader">
+        <svg viewBox="0 0 100 112" class="shield-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00ff9d" />
+              <stop offset="100%" stop-color="#00d4ff" />
+            </linearGradient>
+          </defs>
+          <path class="shield-outline" d="M50 6 L90 22 V52 C90 79 72 98 50 106 C28 98 10 79 10 52 V22 Z" fill="none" stroke="url(#shieldGrad)" stroke-width="3.5" />
+          <path class="shield-check" d="M34 55 L45 66 L68 41" fill="none" stroke="#00ff9d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="scan-beam" aria-hidden="true"></div>
+      </div>
+      <p class="preloader-brand">CYBERSHIELD <span class="accent-text">LK</span></p>
+      <p class="preloader-status mono" id="preloader-status">scanning system... <span id="preloader-percent">0%</span></p>
+      <div class="preloader-bar" aria-hidden="true">
+        <div class="preloader-bar-fill" id="preloader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Background Grid & Matrix Canvas -->
+  <canvas id="bg-matrix" class="bg-matrix" aria-hidden="true"></canvas>
+  <div class="cyber-grid-overlay" aria-hidden="true"></div>
+
+  <!-- Navigation Header -->
+  <header class="site-header" id="site-header">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="#hero" class="brand-logo" aria-label="CyberShield LK Home">
+        <svg viewBox="0 0 36 40" class="brand-icon" aria-hidden="true">
+          <path d="M18 2 L33 8 V19 C33 29 26 35 18 38 C10 35 3 29 3 19 V8 Z" fill="rgba(0, 255, 157, 0.12)" stroke="url(#shieldGrad)" stroke-width="2.2" />
+          <path d="M12 20 L16 24 L25 14" fill="none" stroke="#00ff9d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-text">CyberShield <span class="accent-text">LK</span></span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a href="#url-checker" class="nav-link" data-i18n="nav_url">URL Checker</a></li>
+          <li><a href="#password-checker" class="nav-link" data-i18n="nav_password">Password Lab</a></li>
+          <li><a href="#phishing-game" class="nav-link" data-i18n="nav_phishing">Spot the Phish</a></li>
+          <li><a href="#scam-awareness" class="nav-link" data-i18n="nav_scams">Scam Alerts</a></li>
+          <li><a href="#academy" class="nav-link" data-i18n="nav_academy">Academy</a></li>
+          <li><a href="#dashboard" class="nav-link" data-i18n="nav_dashboard">Dashboard</a></li>
+          <li><a href="#about" class="nav-link" data-i18n="nav_about">About</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <!-- Language Toggle -->
+          <button type="button" class="pill-btn" id="lang-toggle" aria-label="Switch language between English and Sinhala" title="English / සිංහල">
+            <span class="mono" id="lang-label">EN / සිං</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark or light theme" title="Toggle Theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <!-- User Account Trigger -->
+          <button type="button" class="btn btn-sm btn-outline" id="account-nav-btn">
+            <span class="status-dot" id="account-status-dot" aria-hidden="true"></span>
+            <span id="account-nav-label" data-i18n="nav_account">Sign In</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- 2. Hero Section -->
+    <section class="hero-section" id="hero" aria-labelledby="hero-headline">
+      <div id="hero-canvas-container" class="hero-canvas-container" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge glass-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="mono" data-i18n="hero_badge">SRI LANKA CYBER DEFENSE INITIATIVE</span>
+          </div>
+
+          <h1 class="hero-title" id="hero-headline">
+            <span id="typing-headline">Stay safe online, Sri Lanka</span><span class="typing-cursor" aria-hidden="true">_</span>
+          </h1>
+
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            Empowering university students, school learners, families, and small businesses across Sri Lanka to detect phishing links, block OTP scams, and build unbreakable digital habits.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#url-checker" class="btn btn-primary btn-neon" data-i18n="hero_cta_url">
+              <span>Check a URL</span>
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+            </a>
+            <a href="#academy" class="btn btn-secondary" data-i18n="hero_cta_learn">
+              <span>Start Learning</span>
+              <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"></path>
+              </svg>
+            </a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric-item">
+              <span class="mono metric-val">100%</span>
+              <span class="metric-lbl" data-i18n="hero_metric_local">Client-Side Privacy</span>
+            </div>
+            <div class="hero-metric-divider" aria-hidden="true"></div>
+            <div class="hero-metric-item">
+              <span class="mono metric-val">3 Modules</span>
+              <span class="metric-lbl" data-i18n="hero_metric_modules">Interactive Labs</span>
+            </div>
+            <div class="hero-metric-divider" aria-hidden="true"></div>
+            <div class="hero-metric-item">
+              <span class="mono metric-val">EN / සිං</span>
+              <span class="metric-lbl" data-i18n="hero_metric_bilingual">Bilingual Support</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual-card glass-card tilt-card" aria-hidden="true">
+          <div class="card-glow-border"></div>
+          <div class="telemetry-header mono">
+            <span class="telemetry-title">LIVE THREAT MONITOR // LK-NODE</span>
+            <span class="telemetry-badge">ACTIVE</span>
+          </div>
+          <div class="telemetry-feed">
+            <div class="telemetry-row safe">
+              <span class="mono">[OK]</span>
+              <span>gov.lk verified TLS certificate</span>
+              <span class="mono">12ms</span>
+            </div>
+            <div class="telemetry-row warn">
+              <span class="mono">[WARN]</span>
+              <span>Shortened SMS link detected (bit.ly)</span>
+              <span class="mono">FLAGGED</span>
+            </div>
+            <div class="telemetry-row danger">
+              <span class="mono">[BLOCK]</span>
+              <span>Lookalike bank portal: lanka-b4nk-otp.xyz</span>
+              <span class="mono">99% RISK</span>
+            </div>
+            <div class="telemetry-row safe">
+              <span class="mono">[LOCAL]</span>
+              <span>Zero-knowledge password check ready</span>
+              <span class="mono">0B SENT</span>
+            </div>
+          </div>
+          <div class="telemetry-footer mono">
+            <span>SHIELD INTEGRITY: 99.8%</span>
+            <span>COLOMBO / KANDY / GALLE</span>
+          </div>
+        </div>
+      </div>
+
+      <a href="#url-checker" class="scroll-down-hint" aria-label="Scroll to URL Checker">
+        <span class="mono">SCROLL</span>
+        <span class="scroll-arrow"></span>
+      </a>
+    </section>
+
+    <!-- 3. URL Checker Section -->
+    <section class="section" id="url-checker" aria-labelledby="url-checker-title">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-tag mono">01 // LINK INSPECTOR</span>
+          <h2 class="section-title scramble-text" id="url-checker-title" data-i18n="url_title">Suspicious URL Checker</h2>
+          <p class="section-desc" data-i18n="url_desc">Paste any website, SMS, or WhatsApp link before clicking. Currently powered by local heuristic inspection — ready for seamless backend integration via <code>/api/check-url</code>.</p>
+        </div>
+
+        <div class="glass-card url-checker-card reveal-up">
+          <div class="card-glow-border"></div>
+          <form id="url-check-form" class="url-form" novalidate>
+            <label for="url-input" class="sr-only">Enter URL to scan</label>
+            <div class="url-input-wrap">
+              <span class="input-prefix mono" aria-hidden="true">https://</span>
+              <input
+                type="text"
+                id="url-input"
+                class="cyber-input mono"
+                placeholder="Paste suspicious URL e.g. http://sl-post-parcel-fee.xyz/claim"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary btn-neon" id="url-scan-btn">
+              <span data-i18n="url_scan_btn">Scan Link</span>
+            </button>
+          </form>
+
+          <div class="sample-pills">
+            <span class="mono sample-label">Try samples:</span>
+            <button type="button" class="chip-btn" data-sample-url="https://www.cert.gov.lk">cert.gov.lk (Safe)</button>
+            <button type="button" class="chip-btn" data-sample-url="https://bit.ly/3xLankaParcel">bit.ly/3xLankaParcel (Suspicious)</button>
+            <button type="button" class="chip-btn" data-sample-url="http://lankabank-otp-verify.xyz/login?id=991">lankabank-otp-verify.xyz (Dangerous)</button>
+          </div>
+
+          <!-- Scanning Animation Bar -->
+          <div class="scan-progress-panel hidden" id="url-scan-progress" aria-live="polite">
+            <div class="scan-line-anim"></div>
+            <p class="mono" id="url-scan-status">Resolving domain structure &amp; heuristic patterns...</p>
+          </div>
+
+          <!-- Result Card -->
+          <div class="url-result-card hidden" id="url-result-card" aria-live="polite">
+            <div class="result-header">
+              <div class="result-badge-wrap">
+                <span class="result-icon" id="url-result-icon" aria-hidden="true"></span>
+                <div>
+                  <span class="result-verdict" id="url-result-verdict">SAFE</span>
+                  <p class="result-target mono" id="url-result-target"></p>
+                </div>
+              </div>
+              <div class="result-score-box">
+                <span class="mono score-label">TRUST SCORE</span>
+                <span class="mono score-value" id="url-result-score">95/100</span>
+              </div>
+            </div>
+
+            <p class="result-summary" id="url-result-summary"></p>
+
+            <ul class="result-checks-list" id="url-result-checks"></ul>
+
+            <div class="result-actions">
+              <button type="button" class="btn btn-sm btn-danger-outline" id="report-url-btn">
+                <svg viewBox="0 0 24 24" class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                  <line x1="4" y1="22" x2="4" y2="15"></line>
+                </svg>
+                <span>Report suspicious link</span>
+              </button>
+              <span class="mono api-note">Endpoint hook: <code>POST /api/check-url</code> (Mock mode active)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Password Checker Section -->
+    <section class="section" id="password-checker" aria-labelledby="password-title">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-tag mono">02 // PASSWORD STRENGTH LAB</span>
+          <h2 class="section-title scramble-text" id="password-title" data-i18n="pw_title">Zero-Knowledge Password Checker</h2>
+          <p class="section-desc" data-i18n="pw_desc">Test how resilient your password is against brute-force and dictionary attacks. Runs 100% inside your browser — your password never leaves your device.</p>
+        </div>
+
+        <div class="pw-grid">
+          <div class="glass-card pw-input-card reveal-up">
+            <div class="card-glow-border"></div>
+            <div class="privacy-badge mono">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>100% LOCAL EXECUTION // ZERO NETWORK CALLS</span>
+            </div>
+
+            <label for="pw-input" class="field-label">Type a password to evaluate:</label>
+            <div class="pw-field-wrap">
+              <input
+                type="password"
+                id="pw-input"
+                class="cyber-input mono"
+                placeholder="Enter a test password..."
+                autocomplete="new-password"
+              />
+              <button type="button" class="pw-toggle-btn mono" id="pw-toggle-vis" aria-label="Show password" aria-pressed="false">
+                SHOW
+              </button>
+            </div>
+
+            <!-- Live Strength Meter -->
+            <div class="strength-meter-wrap" aria-live="polite">
+              <div class="strength-bar-track">
+                <div class="strength-bar-fill" id="pw-strength-fill"></div>
+              </div>
+              <div class="strength-meta">
+                <span class="strength-label" id="pw-strength-label">Enter a password</span>
+                <span class="mono crack-time" id="pw-crack-time">Est. crack time: —</span>
+              </div>
+            </div>
+
+            <div class="pw-stats-row mono">
+              <div class="pw-stat">
+                <span class="stat-k">LENGTH</span>
+                <span class="stat-v" id="pw-len-val">0</span>
+              </div>
+              <div class="pw-stat">
+                <span class="stat-k">ENTROPY</span>
+                <span class="stat-v" id="pw-entropy-val">0 bits</span>
+              </div>
+              <div class="pw-stat">
+                <span class="stat-k">CHARSET</span>
+                <span class="stat-v" id="pw-charset-val">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card pw-tips-card reveal-up">
+            <h3 class="card-subtitle">Security Diagnostics &amp; Tips</h3>
+            <ul class="pw-checklist" id="pw-checklist">
+              <li data-rule="length" class="check-item"><span class="check-dot"></span> At least 12 characters long</li>
+              <li data-rule="upper" class="check-item"><span class="check-dot"></span> Includes uppercase letters (A-Z)</li>
+              <li data-rule="lower" class="check-item"><span class="check-dot"></span> Includes lowercase letters (a-z)</li>
+              <li data-rule="number" class="check-item"><span class="check-dot"></span> Includes numbers (0-9)</li>
+              <li data-rule="symbol" class="check-item"><span class="check-dot"></span> Includes special symbols (!@#$%^&amp;*)</li>
+              <li data-rule="pattern" class="check-item"><span class="check-dot"></span> No common words, dates, or keyboard sequences</li>
+            </ul>
+            <div class="pw-pro-tip">
+              <span class="mono accent-text">PRO TIP:</span> Use a memorable 4-word passphrase in English or Singlish with symbols, e.g. <code>Kottu!Mango#River94</code>, and never reuse banking passwords on social media.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Phishing Awareness: Spot the Phish Game -->
+    <section class="section" id="phishing-game" aria-labelledby="phish-title">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-tag mono">03 // INTERACTIVE SIMULATION</span>
+          <h2 class="section-title scramble-text" id="phish-title" data-i18n="phish_title">Spot the Phish</h2>
+          <p class="section-desc" data-i18n="phish_desc">Click on the suspicious red flags inside these safe sample SMS and email messages. Can you spot every trap before clicking?</p>
+        </div>
+
+        <div class="phish-arena glass-card reveal-up">
+          <div class="phish-topbar">
+            <div class="phish-tabs" role="tablist" aria-label="Phishing Scenarios">
+              <button type="button" class="phish-tab active" role="tab" aria-selected="true" data-scenario="bank">1. Fake Bank Alert</button>
+              <button type="button" class="phish-tab" role="tab" aria-selected="false" data-scenario="courier">2. Fake Courier SMS</button>
+              <button type="button" class="phish-tab" role="tab" aria-selected="false" data-scenario="job">3. Fake Overseas Job</button>
+            </div>
+            <div class="phish-scoreboard mono">
+              <span>FLAGS FOUND: <strong id="phish-found-count">0</strong>/<strong id="phish-total-count">4</strong></span>
+              <button type="button" class="btn btn-sm btn-outline" id="phish-reset-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="phish-split">
+            <!-- Message Simulator -->
+            <div class="phish-message-pane" id="phish-message-pane" aria-live="polite">
+              <!-- Populated dynamically by script.js -->
+            </div>
+
+            <!-- Feedback & Explanation Panel -->
+            <aside class="phish-feedback-pane" aria-live="polite">
+              <h3 class="card-subtitle">Inspector Feedback</h3>
+              <div id="phish-feedback-box" class="feedback-box">
+                <p class="feedback-placeholder">Select highlighted or suspicious parts of the message (sender address, urgent threats, links, or payment/OTP requests) to inspect them.</p>
+              </div>
+              <div class="phish-found-list" id="phish-found-list"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Scam Awareness: Flip Cards -->
+    <section class="section" id="scam-awareness" aria-labelledby="scams-title">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-tag mono">04 // SRI LANKA THREAT INTEL</span>
+          <h2 class="section-title scramble-text" id="scams-title" data-i18n="scams_title">Common Sri Lankan Scams</h2>
+          <p class="section-desc" data-i18n="scams_desc">Click or press Enter on any card to flip and reveal the warning signs and immediate defensive steps.</p>
+        </div>
+
+        <div class="scam-cards-grid" id="scam-cards-grid">
+          <!-- 6 Flip Cards injected or structured cleanly in HTML for SEO & instant render -->
+          <article class="flip-card reveal-up" tabindex="0" role="button" aria-pressed="false" aria-label="Fake Lottery or Prize SMS scam card. Press Enter to flip.">
+            <div class="flip-card-inner">
+              <div class="flip-card-front glass-card">
+                <span class="risk-pill danger mono">HIGH RISK</span>
+                <div class="scam-icon" aria-hidden="true">🎁</div>
+                <h3>Fake Lottery &amp; Prize SMS</h3>
+                <p>"Congratulations! Your mobile number won Rs. 500,000 in our anniversary draw..."</p>
+                <span class="flip-hint mono">Click to inspect defense →</span>
+              </div>
+              <div class="flip-card-back glass-card">
+                <h4>Warning Signs</h4>
+                <ul>
+                  <li>Requests a "processing fee" or reload card to claim a prize</li>
+                  <li>Sent from personal mobile numbers instead of verified shortcodes</li>
+                </ul>
+                <h4>What To Do</h4>
+                <p>Delete immediately. Legitimate promotions never ask winners to pay upfront fees.</p>
+                <span class="flip-hint mono">Click to flip back ↺</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card reveal-up" tabindex="0" role="button" aria-pressed="false" aria-label="Fake Job Offers Abroad scam card. Press Enter to flip.">
+            <div class="flip-card-inner">
+              <div class="flip-card-front glass-card">
+                <span class="risk-pill danger mono">CRITICAL RISK</span>
+                <div class="scam-icon" aria-hidden="true">✈️</div>
+                <h3>Fake Overseas Job Offers</h3>
+                <p>"Urgent Canada/Dubai visa sponsorship! High salary, no IELTS needed..."</p>
+                <span class="flip-hint mono">Click to inspect defense →</span>
+              </div>
+              <div class="flip-card-back glass-card">
+                <h4>Warning Signs</h4>
+                <ul>
+                  <li>Interviews conducted only via WhatsApp text</li>
+                  <li>Demands advance bank transfer for visa, medical, or ticket fees</li>
+                </ul>
+                <h4>What To Do</h4>
+                <p>Verify agencies with the Sri Lanka Bureau of Foreign Employment (SLBFE) before paying a rupee.</p>
+                <span class="flip-hint mono">Click to flip back ↺</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card reveal-up" tabindex="0" role="button" aria-pressed="false" aria-label="Bank OTP Scams card. Press Enter to flip.">
+            <div class="flip-card-inner">
+              <div class="flip-card-front glass-card">
+                <span class="risk-pill danger mono">CRITICAL RISK</span>
+                <div class="scam-icon" aria-hidden="true">🔐</div>
+                <h3>Bank OTP &amp; Caller Scams</h3>
+                <p>"We are calling from your bank's fraud desk. Read back the 6-digit SMS code..."</p>
+                <span class="flip-hint mono">Click to inspect defense →</span>
+              </div>
+              <div class="flip-card-back glass-card">
+                <h4>Warning Signs</h4>
+                <ul>
+                  <li>Creates panic ("Your account will be frozen in 10 minutes!")</li>
+                  <li>Asks for OTP, PIN, CVV, or online banking password</li>
+                </ul>
+                <h4>What To Do</h4>
+                <p>Hang up immediately. Real bank staff NEVER ask for your OTP or PIN. Call your bank's official hotline.</p>
+                <span class="flip-hint mono">Click to flip back ↺</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card reveal-up" tabindex="0" role="button" aria-pressed="false" aria-label="Fake Online Shops scam card. Press Enter to flip.">
+            <div class="flip-card-inner">
+              <div class="flip-card-front glass-card">
+                <span class="risk-pill warn mono">MEDIUM-HIGH</span>
+                <div class="scam-icon" aria-hidden="true">🛍️</div>
+                <h3>Fake Online Shops</h3>
+                <p>Sponsored social media ads offering phones or laptops at 70% off with advance deposit.</p>
+                <span class="flip-hint mono">Click to inspect defense →</span>
+              </div>
+              <div class="flip-card-back glass-card">
+                <h4>Warning Signs</h4>
+                <ul>
+                  <li>Comments disabled on Facebook/Instagram posts</li>
+                  <li>No physical address; demands full bank transfer before shipping</li>
+                </ul>
+                <h4>What To Do</h4>
+                <p>Check page transparency/creation date, read independent reviews, and prefer Cash on Delivery with inspection.</p>
+                <span class="flip-hint mono">Click to flip back ↺</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card reveal-up" tabindex="0" role="button" aria-pressed="false" aria-label="Social Media Impersonation scam card. Press Enter to flip.">
+            <div class="flip-card-inner">
+              <div class="flip-card-front glass-card">
+                <span class="risk-pill warn mono">HIGH RISK</span>
+                <div class="scam-icon" aria-hidden="true">🎭</div>
+                <h3>Social Media Impersonation</h3>
+                <p>A cloned friend's WhatsApp/Facebook account asking for an urgent Rs. 15,000 transfer.</p>
+                <span class="flip-hint mono">Click to inspect defense →</span>
+              </div>
+              <div class="flip-card-back glass-card">
+                <h4>Warning Signs</h4>
+                <ul>
+                  <li>Says "My banking app is down, send to my friend's account instead"</li>
+                  <li>Sends a 6-digit verification code claiming it was "sent by mistake"</li>
+                </ul>
+                <h4>What To Do</h4>
+                <p>Call your friend directly on their real phone number. Enable Two-Factor Authentication (2FA) on WhatsApp.</p>
+                <span class="flip-hint mono">Click to flip back ↺</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="flip-card reveal-up" tabindex="0" role="button" aria-pressed="false" aria-label="Investment and Crypto Scams card. Press Enter to flip.">
+            <div class="flip-card-inner">
+              <div class="flip-card-front glass-card">
+                <span class="risk-pill danger mono">HIGH RISK</span>
+                <div class="scam-icon" aria-hidden="true">📈</div>
+                <h3>Investment &amp; Crypto Scams</h3>
+                <p>"Guaranteed 25% weekly returns! Join our VIP Telegram trading group today."</p>
+                <span class="flip-hint mono">Click to inspect defense →</span>
+              </div>
+              <div class="flip-card-back glass-card">
+                <h4>Warning Signs</h4>
+                <ul>
+                  <li>Promises guaranteed, risk-free high returns</li>
+                  <li>Requires recruiting friends (pyramid/Ponzi model) or blocks withdrawals</li>
+                </ul>
+                <h4>What To Do</h4>
+                <p>Verify investment platforms with the SEC or Central Bank of Sri Lanka. If it sounds too good to be true, it is.</p>
+                <span class="flip-hint mono">Click to flip back ↺</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Cybersecurity Academy -->
+    <section class="section" id="academy" aria-labelledby="academy-title">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-tag mono">05 // LEARNING TRACKS</span>
+          <h2 class="section-title scramble-text" id="academy-title" data-i18n="academy_title">Cybersecurity Academy</h2>
+          <p class="section-desc" data-i18n="academy_desc">Complete interactive lessons across three skill levels and pass the certification quiz to earn your CyberShield LK digital certificate.</p>
+        </div>
+
+        <div class="academy-grid" id="academy-grid">
+          <!-- Rendered dynamically from course data in script.js so progress bars sync with localStorage -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Security Dashboard -->
+    <section class="section" id="dashboard" aria-labelledby="dashboard-title">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-tag mono">06 // COMMUNITY ANALYTICS</span>
+          <h2 class="section-title scramble-text" id="dashboard-title" data-i18n="dash_title">Sri Lanka Threat Dashboard</h2>
+          <p class="section-desc" data-i18n="dash_desc">Sample telemetry tracking community URL scans, scam categories, and cyber awareness growth across Sri Lanka.</p>
+        </div>
+
+        <!-- Animated Counters -->
+        <div class="kpi-grid">
+          <div class="glass-card kpi-card reveal-up tilt-card">
+            <span class="kpi-label mono">URLS SCANNED</span>
+            <span class="kpi-value mono counter" data-target="48290" id="kpi-scans">0</span>
+            <span class="kpi-delta positive mono">+14.2% this week</span>
+          </div>
+          <div class="glass-card kpi-card reveal-up tilt-card">
+            <span class="kpi-label mono">THREATS FLAGGED</span>
+            <span class="kpi-value mono counter" data-target="6412" id="kpi-threats">0</span>
+            <span class="kpi-delta warn mono">13.3% malicious rate</span>
+          </div>
+          <div class="glass-card kpi-card reveal-up tilt-card">
+            <span class="kpi-label mono">ACTIVE LEARNERS</span>
+            <span class="kpi-value mono counter" data-target="12850">0</span>
+            <span class="kpi-delta positive mono">Students &amp; SMEs</span>
+          </div>
+          <div class="glass-card kpi-card reveal-up tilt-card">
+            <span class="kpi-label mono">SCAMS REPORTED</span>
+            <span class="kpi-value mono counter" data-target="1940" id="kpi-reported">0</span>
+            <span class="kpi-delta mono">Community protected</span>
+          </div>
+        </div>
+
+        <!-- Chart.js Charts -->
+        <div class="charts-grid">
+          <div class="glass-card chart-card reveal-up">
+            <h3 class="chart-title">Weekly URL Scans vs. Flagged Threats</h3>
+            <div class="chart-box">
+              <canvas id="scansChart" aria-label="Weekly URL Scans Line Chart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card chart-card reveal-up">
+            <h3 class="chart-title">Detected Threat Types</h3>
+            <div class="chart-box">
+              <canvas id="threatsChart" aria-label="Threat Types Doughnut Chart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card chart-card chart-wide reveal-up">
+            <h3 class="chart-title">Top Reported Scam Categories in Sri Lanka (Sample Data)</h3>
+            <div class="chart-box chart-box-wide">
+              <canvas id="scamsChart" aria-label="Top Scam Categories Bar Chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Personal Learning Portal / Account Section -->
+    <section class="section" id="portal" aria-labelledby="portal-title">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <span class="section-tag mono">07 // LEARNER PROFILE</span>
+          <h2 class="section-title scramble-text" id="portal-title" data-i18n="portal_title">Your Learning Dashboard</h2>
+          <p class="section-desc" data-i18n="portal_desc">Track your completed modules, review saved quiz scores, and download your completion certificate. Saved locally in your browser.</p>
+        </div>
+
+        <div class="portal-card glass-card reveal-up">
+          <div class="card-glow-border"></div>
+          <div class="portal-header">
+            <div class="portal-user-info">
+              <div class="avatar-circle mono" id="portal-avatar">GU</div>
+              <div>
+                <h3 id="portal-user-name">Guest Learner</h3>
+                <p class="mono portal-user-meta" id="portal-user-meta">Sign in to save your name on certificates</p>
+              </div>
+            </div>
+            <div class="portal-actions">
+              <button type="button" class="btn btn-sm btn-outline" id="portal-auth-btn">Sign In / Register</button>
+              <button type="button" class="btn btn-sm btn-primary" id="open-cert-btn">Preview Certificate</button>
+            </div>
+          </div>
+
+          <div class="portal-stats-grid">
+            <div class="portal-stat-box">
+              <span class="mono stat-lbl">OVERALL PROGRESS</span>
+              <span class="stat-num mono" id="portal-overall-pct">0%</span>
+              <div class="mini-progress"><div class="mini-progress-fill" id="portal-overall-bar"></div></div>
+            </div>
+            <div class="portal-stat-box">
+              <span class="mono stat-lbl">QUIZZES PASSED</span>
+              <span class="stat-num mono" id="portal-quizzes-passed">0 / 3</span>
+            </div>
+            <div class="portal-stat-box">
+              <span class="mono stat-lbl">PHISH FLAGS FOUND</span>
+              <span class="stat-num mono" id="portal-phish-score">0</span>
+            </div>
+            <div class="portal-stat-box">
+              <span class="mono stat-lbl">LINKS REPORTED</span>
+              <span class="stat-num mono" id="portal-reports-count">0</span>
+            </div>
+          </div>
+
+          <div class="saved-results-wrap">
+            <h4 class="mono">SAVED QUIZ RESULTS</h4>
+            <div id="saved-quiz-list" class="saved-quiz-list">
+              <p class="muted-text">No quiz attempts saved yet. Complete any Academy quiz to record your score.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. About & FAQ -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="about-grid">
+          <div class="glass-card about-card reveal-up">
+            <span class="section-tag mono">08 // OUR MISSION</span>
+            <h2 class="section-title" id="about-title" data-i18n="about_title">Why CyberShield LK Matters</h2>
+            <p>
+              As Sri Lanka rapidly digitizes banking, education, e-commerce, and government services, cybercriminals increasingly target everyday users via SMS, WhatsApp, and cloned websites.
+            </p>
+            <p>
+              CyberShield LK bridges the gap between technical security tools and everyday digital literacy — giving university students, school learners, parents, and SMEs practical skills they can apply in minutes.
+            </p>
+            <div class="audience-chips">
+              <span class="chip">🎓 University Students</span>
+              <span class="chip">🏫 School Students</span>
+              <span class="chip">👨‍👩‍👧 General Public</span>
+              <span class="chip">🏪 Small Businesses</span>
+            </div>
+          </div>
+
+          <div class="faq-wrap reveal-up">
+            <span class="section-tag mono">09 // FAQ</span>
+            <h2 class="section-title">Frequently Asked Questions</h2>
+
+            <div class="accordion" id="faq-accordion">
+              <div class="accordion-item glass-card">
+                <button type="button" class="accordion-trigger" aria-expanded="false">
+                  <span>Does CyberShield LK store passwords I test?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-panel" hidden>
+                  <p>Never. The Password Strength Lab runs 100% locally in your browser's memory using JavaScript. Zero characters are transmitted over the network or saved to storage.</p>
+                </div>
+              </div>
+
+              <div class="accordion-item glass-card">
+                <button type="button" class="accordion-trigger" aria-expanded="false">
+                  <span>How does the URL Checker work right now?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-panel" hidden>
+                  <p>Currently, it uses a client-side heuristic scanner to detect lookalike banking keywords, risky TLDs, unencrypted HTTP links, and URL shorteners. Its code is structured to connect seamlessly to a backend <code>/api/check-url</code> threat-intelligence proxy without exposing API keys.</p>
+                </div>
+              </div>
+
+              <div class="accordion-item glass-card">
+                <button type="button" class="accordion-trigger" aria-expanded="false">
+                  <span>What should I do if I already shared my OTP or lost money?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-panel" hidden>
+                  <p>Immediately call your bank's official 24/7 hotline to freeze your account or card, preserve screenshots of SMS/call logs, lodge a complaint at your nearest Police station (or Cyber Crimes unit), and report the incident to Sri Lanka CERT|CC.</p>
+                </div>
+              </div>
+
+              <div class="accordion-item glass-card">
+                <button type="button" class="accordion-trigger" aria-expanded="false">
+                  <span>Can schools or small businesses use these resources?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-panel" hidden>
+                  <p>Yes! CyberShield LK is designed as an open educational platform for classrooms, university workshops, and SME staff onboarding across Sri Lanka.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with Emergency Note -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="emergency-banner glass-card">
+        <div class="emergency-icon" aria-hidden="true">🚨</div>
+        <div class="emergency-text">
+          <h3>Cyber Incident Emergency Note (Sri Lanka)</h3>
+          <p>
+            If you encounter phishing, hacked accounts, or online fraud in Sri Lanka, report it immediately to <strong>Sri Lanka CERT|CC</strong> via <a href="https://www.cert.gov.lk" target="_blank" rel="noopener noreferrer">cert.gov.lk</a> or alert your bank's official hotline and the Sri Lanka Police (119 / Cyber Crime Division) right away.
+          </p>
+        </div>
+        <button type="button" class="btn btn-danger-outline" id="footer-report-btn">Report a Scam</button>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-brand">
+          <span class="brand-text">CyberShield <span class="accent-text">LK</span></span>
+          <p class="muted-text">Built for a safer digital Sri Lanka. Zero tracking, privacy-first awareness.</p>
+        </div>
+        <div class="footer-links mono">
+          <a href="#url-checker">URL Checker</a>
+          <a href="#password-checker">Password Lab</a>
+          <a href="#phishing-game">Spot the Phish</a>
+          <a href="#academy">Academy</a>
+          <a href="#about">FAQ</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Auth Modal (Login / Register using localStorage) -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-dialog glass-card">
+      <button type="button" class="modal-close" data-close-modal="auth-modal" aria-label="Close modal">&times;</button>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Create Account</button>
+      </div>
+      <h3 id="auth-modal-title">Sign In to CyberShield LK</h3>
+      <p class="muted-text small">Temporary browser storage (<code>localStorage</code>) — demo UI mode.</p>
+
+      <form id="auth-form" class="modal-form">
+        <div class="form-group hidden" id="auth-name-group">
+          <label for="auth-name">Full Name (for Certificate)</label>
+          <input type="text" id="auth-name" class="cyber-input" placeholder="e.g. Kasun Perera" />
+        </div>
+        <div class="form-group">
+          <label for="auth-email">Email Address</label>
+          <input type="email" id="auth-email" class="cyber-input" placeholder="you@example.lk" required />
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" class="cyber-input" placeholder="••••••••" required minlength="4" />
+        </div>
+        <p class="form-error hidden" id="auth-error"></p>
+        <button type="submit" class="btn btn-primary btn-full" id="auth-submit-btn">Sign In</button>
+      </form>
+      <div class="auth-logout-wrap hidden" id="auth-logged-in-panel">
+        <p>Signed in as <strong id="auth-current-user"></strong></p>
+        <button type="button" class="btn btn-danger-outline btn-full" id="auth-logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academy Quiz Modal -->
+  <div class="modal-backdrop hidden" id="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+    <div class="modal-dialog modal-lg glass-card">
+      <button type="button" class="modal-close" data-close-modal="quiz-modal" aria-label="Close quiz">&times;</button>
+      <span class="section-tag mono" id="quiz-level-tag">ACADEMY QUIZ</span>
+      <h3 id="quiz-modal-title">Module Assessment</h3>
+      <div id="quiz-body"></div>
+    </div>
+  </div>
+
+  <!-- Certificate Preview Modal -->
+  <div class="modal-backdrop hidden" id="cert-modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+    <div class="modal-dialog modal-lg glass-card">
+      <button type="button" class="modal-close" data-close-modal="cert-modal" aria-label="Close certificate preview">&times;</button>
+      <h3 id="cert-modal-title">CyberShield LK Completion Certificate</h3>
+      <div class="cert-controls">
+        <label for="cert-name-input">Recipient Name:</label>
+        <input type="text" id="cert-name-input" class="cyber-input" placeholder="Enter your full name" />
+        <button type="button" class="btn btn-sm btn-outline" id="cert-refresh-btn">Update Preview</button>
+      </div>
+      <div class="cert-canvas-wrap">
+        <canvas id="cert-canvas" width="900" height="580" aria-label="CyberShield LK Certificate Preview"></canvas>
+      </div>
+      <div class="cert-footer-actions">
+        <span class="mono muted-text" id="cert-eligibility-note"></span>
+        <button type="button" class="btn btn-primary btn-neon" id="cert-download-btn">Download Certificate (PNG)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report a Scam Modal -->
+  <div class="modal-backdrop hidden" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-dialog glass-card">
+      <button type="button" class="modal-close" data-close-modal="report-modal" aria-label="Close report dialog">&times;</button>
+      <h3 id="report-modal-title">Report a Suspicious Link or Scam</h3>
+      <p class="muted-text small">Help protect other Sri Lankan users by logging suspicious URLs or SMS scams. For active financial loss, also contact Sri Lanka CERT|CC and your bank.</p>
+      <form id="report-form" class="modal-form">
+        <div class="form-group">
+          <label for="report-url">Suspicious URL / Phone Number</label>
+          <input type="text" id="report-url" class="cyber-input mono" placeholder="http://suspicious-link.xyz" required />
+        </div>
+        <div class="form-group">
+          <label for="report-type">Scam Category</label>
+          <select id="report-type" class="cyber-input">
+            <option value="Bank / OTP Phishing">Bank / OTP Phishing</option>
+            <option value="Fake Courier / Parcel SMS">Fake Courier / Parcel SMS</option>
+            <option value="Fake Job / Visa Offer">Fake Job / Visa Offer</option>
+            <option value="Fake Online Shop">Fake Online Shop</option>
+            <option value="Crypto / Investment Scam">Crypto / Investment Scam</option>
+            <option value="Social Media Impersonation">Social Media Impersonation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="report-notes">Details (Optional)</label>
+          <textarea id="report-notes" class="cyber-input" rows="3" placeholder="How did you receive this link?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Submit Community Report</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- CDN Libraries: GSAP + ScrollTrigger, Lenis, Three.js, Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+
+  <!-- Main Application Script -->
+  <script src="script.js" defer></script>
+</body>
+</html>
